@@ -18,11 +18,17 @@ adb exec-out screencap -p > /tmp/shots/02_60s.png || true
 sleep 60
 adb exec-out screencap -p > /tmp/shots/03_120s.png || true
 adb shell input tap 540 1700 || true
-sleep 8
-adb exec-out screencap -p > /tmp/shots/04_after_tap.png || true
 sleep 20
-adb exec-out screencap -p > /tmp/shots/05_late.png || true
+adb exec-out screencap -p > /tmp/shots/04_140s_tap.png || true
+sleep 40
+adb exec-out screencap -p > /tmp/shots/05_180s.png || true
+adb shell input tap 540 1400 || true
+sleep 20
+adb exec-out screencap -p > /tmp/shots/06_200s_tap.png || true
+sleep 40
+adb exec-out screencap -p > /tmp/shots/07_240s.png || true
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb shell dumpsys activity activities > /tmp/shots/activities.txt || true
+adb shell ls /sdcard/Android/data/com.ziipin.parkour/files/ > /tmp/shots/files.txt 2>&1 || true
 ls -l /tmp/shots
 exit 0
