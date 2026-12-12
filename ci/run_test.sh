@@ -11,24 +11,29 @@ fi
 adb shell pm list packages | grep ziipin || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 || adb shell am start -n com.ziipin.parkour/com.ziipin.parkour.MainActivity
-sleep 30
-adb exec-out screencap -p > /tmp/shots/01_30s.png || true
-sleep 30
-adb exec-out screencap -p > /tmp/shots/02_60s.png || true
-sleep 60
-adb exec-out screencap -p > /tmp/shots/03_120s.png || true
-adb shell input tap 540 1700 || true
+sleep 25
+adb exec-out screencap -p > /tmp/shots/01_25s.png || true
 sleep 20
-adb exec-out screencap -p > /tmp/shots/04_140s_tap.png || true
-sleep 40
-adb exec-out screencap -p > /tmp/shots/05_180s.png || true
-adb shell input tap 540 1400 || true
+adb shell input tap 1028 107 || true
+sleep 5
+adb exec-out screencap -p > /tmp/shots/02_50s_skip.png || true
+sleep 15
+adb shell input tap 1028 107 || true
+sleep 10
+adb exec-out screencap -p > /tmp/shots/03_75s.png || true
+adb shell input tap 540 1600 || true
+sleep 15
+adb exec-out screencap -p > /tmp/shots/04_90s_tap.png || true
 sleep 20
-adb exec-out screencap -p > /tmp/shots/06_200s_tap.png || true
+adb exec-out screencap -p > /tmp/shots/05_110s.png || true
+adb shell input tap 540 1500 || true
+sleep 20
+adb exec-out screencap -p > /tmp/shots/06_130s_tap.png || true
+sleep 30
+adb exec-out screencap -p > /tmp/shots/07_160s.png || true
 sleep 40
-adb exec-out screencap -p > /tmp/shots/07_240s.png || true
+adb exec-out screencap -p > /tmp/shots/08_200s.png || true
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb shell dumpsys activity activities > /tmp/shots/activities.txt || true
-adb shell ls /sdcard/Android/data/com.ziipin.parkour/files/ > /tmp/shots/files.txt 2>&1 || true
 ls -l /tmp/shots
 exit 0
