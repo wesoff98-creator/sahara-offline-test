@@ -1,0 +1,83 @@
+name: sahara-emulator-test
+on:
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "release asset file name to test"
+        required: true
+        default: "SaharaLegend_LITE_probe.apk"
+      mode:
+        description: "apk or xapk"
+        required: true
+        default: "apk"
+      api:
+        description: "emulator api level"
+        required: true
+        default: "35"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - name: free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost /usr/share/swift /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          sudo apt-get clean
+          df -h /
+      - name: enable kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: fetch app
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILE: ${{ inputs.file }}
+        run: |
+          mkdir -p /tmp/app /tmp/shots
+          ASSET_ID=$(curl -s -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/releases" \
+            | jq -r --arg f "$FILE" '.[].assets[] | select(.name==$f) | .id' | head -1)
+          echo "asset id: $ASSET_ID"
+          curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/octet-stream" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/assets/$ASSET_ID" -o "/tmp/app/$FILE"
+          ls -l /tmp/app
+          if [ "${{ inputs.mode }}" = "xapk" ]; then
+            mkdir -p /tmp/app/x && unzip -o -q "/tmp/app/$FILE" -d /tmp/app/x && ls -l /tmp/app/x
+          fi
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: false
+          emulator-boot-timeout: 1200
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096
+          script: |
+            set -x
+            adb shell settings put global window_animation_scale 0 || true
+            adb shell wm size 1080x1920 || true
+            if [ "${{ inputs.mode }}" = "xapk" ]; then
+              adb install-multiple -r -t /tmp/app/x/com.ziipin.parkour.apk /tmp/app/x/config.arm64_v8a.apk /tmp/app/x/baseAssetPack.apk /tmp/app/x/battleSceneAssetPack.apk
+            else
+              adb install -r -t "/tmp/app/${{ inputs.file }}"
+            fi
+            adb logcat -c || true
+            adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 || adb shell am start -n com.ziipin.parkour/com.ziipin.parkour.MainActivity
+            sleep 30; adb exec-out screencap -p > /tmp/shots/01_30s.png || true
+            sleep 30; adb exec-out screencap -p > /tmp/shots/02_60s.png || true
+            sleep 60; adb exec-out screencap -p > /tmp/shots/03_120s.png || true
+            adb shell input tap 540 1700 || true
+            sleep 8;  adb exec-out screencap -p > /tmp/shots/04_after_tap.png || true
+            sleep 20; adb exec-out screencap -p > /tmp/shots/05_late.png || true
+            adb logcat -d > /tmp/shots/logcat.txt || true
+            adb shell dumpsys activity activities > /tmp/shots/activities.txt || true
+            adb shell dumpsys package com.ziipin.parkour | head -40 > /tmp/shots/package.txt || true
+            ls -l /tmp/shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sahara-shots
+          path: /tmp/shots
+          if-no-files-found: warn
