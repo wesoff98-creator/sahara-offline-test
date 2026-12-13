@@ -6,6 +6,19 @@ adb shell settings put secure immersive_mode_confirmations confirmed || true
 adb shell wm size 1920x1080 || true
 adb shell wm density 320 || true
 if [ "$TEST_MODE" = "xapk" ]; then
+  # the split apks all have to carry the same signer: re-sign the borrowed asset
+  # packs and the freshly built base with one throwaway key generated here
+  KS=/tmp/ci.jks
+  keytool -genkeypair -keystore $KS -alias ci -storepass ci123456 -keypass ci123456 \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CI" > /tmp/keytool.log 2>&1 || cat /tmp/keytool.log
+  BT=$(ls -d ${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/* 2>/dev/null | sort -V | tail -1)
+  AS=$BT/apksigner
+  echo "apksigner: $AS"
+  for f in com.ziipin.parkour.apk config.arm64_v8a.apk baseAssetPack.apk battleSceneAssetPack.apk; do
+    "$AS" sign --ks $KS --ks-pass pass:ci123456 --key-pass pass:ci123456 \
+      --in /tmp/app/x/$f --out /tmp/app/x/s_$f && mv /tmp/app/x/s_$f /tmp/app/x/$f && echo "signed $f" || echo "SIGN FAILED $f"
+  done
+  "$AS" verify --print-certs /tmp/app/x/com.ziipin.parkour.apk | head -5
   adb install-multiple -r -t /tmp/app/x/com.ziipin.parkour.apk /tmp/app/x/config.arm64_v8a.apk /tmp/app/x/baseAssetPack.apk /tmp/app/x/battleSceneAssetPack.apk
 else
   adb install -r -t "/tmp/app/$TEST_FILE"
