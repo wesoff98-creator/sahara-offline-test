@@ -49,7 +49,24 @@ jobs:
             "https://api.github.com/repos/${{ github.repository }}/releases/assets/$ASSET_ID" -o "/tmp/app/$FILE"
           ls -l /tmp/app
           if [ "${{ inputs.mode }}" = "xapk" ]; then
-            mkdir -p /tmp/app/x && unzip -o -q "/tmp/app/$FILE" -d /tmp/app/x && ls -l /tmp/app/x
+            case "$FILE" in
+              *.apk)
+                # base-only upload: the asset packs are unchanged between builds, so
+                # borrow them from the last full xapk instead of uploading 1.4 GB again
+                PACKS=SaharaLegend_offline_v71.xapk
+                PACK_ID=$(curl -s -H "Authorization: token $GH_TOKEN" \
+                  "https://api.github.com/repos/${{ github.repository }}/releases" \
+                  | jq -r --arg f "$PACKS" '.[].assets[] | select(.name==$f) | .id' | head -1)
+                curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/octet-stream" \
+                  "https://api.github.com/repos/${{ github.repository }}/releases/assets/$PACK_ID" -o /tmp/app/packs.xapk
+                mkdir -p /tmp/app/x && unzip -o -q /tmp/app/packs.xapk -d /tmp/app/x
+                cp "/tmp/app/$FILE" /tmp/app/x/com.ziipin.parkour.apk
+                ;;
+              *)
+                mkdir -p /tmp/app/x && unzip -o -q "/tmp/app/$FILE" -d /tmp/app/x
+                ;;
+            esac
+            ls -l /tmp/app/x
           fi
       - uses: reactivecircus/android-emulator-runner@v2
         env:
