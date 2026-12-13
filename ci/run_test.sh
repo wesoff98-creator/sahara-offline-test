@@ -63,6 +63,18 @@ if wait_for "ui: btnStory screen" 180; then
   sleep 8; shot 18_chapter2.png
   sleep 10; shot 19_chapter3.png
 fi
+# step 2b: the patch opens the chapter panel itself when the tap did not, then
+# starts the first unclear checkpoint. Wait on its own markers and photograph
+# whatever comes up.
+if wait_for "ui: chapter panel opened by script" 300; then
+  sleep 6; shot 20_chapter.png
+  sleep 8; shot 21_chapter2.png
+fi
+if wait_for "ui: battle start requested" 240; then
+  sleep 10; shot 22_battle.png
+  sleep 15; shot 23_battle2.png
+  sleep 15; shot 24_battle3.png
+fi
 shot 13_tap_a.png
 # a second tap in case the first landed on the divider line
 adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
