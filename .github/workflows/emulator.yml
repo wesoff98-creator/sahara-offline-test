@@ -13,7 +13,11 @@ on:
       api:
         description: "emulator api level"
         required: true
-        default: "35"
+        default: "30"
+      target:
+        description: "emulator image target"
+        required: true
+        default: "default"
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -53,7 +57,7 @@ jobs:
           TEST_MODE: ${{ inputs.mode }}
         with:
           api-level: ${{ inputs.api }}
-          target: google_apis
+          target: ${{ inputs.target }}
           arch: x86_64
           disable-animations: false
           emulator-boot-timeout: 1800
