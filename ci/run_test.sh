@@ -72,9 +72,15 @@ if wait_for "ui: chapter panel opened by script" 300; then
 fi
 if wait_for "ui: battle start requested" 240; then
   sleep 10; shot 22_battle.png
-  sleep 15; shot 23_battle2.png
-  sleep 15; shot 24_battle3.png
+  sleep 10; shot 23_battle2.png
+  sleep 20; shot 24_battle3.png
+  sleep 30; shot 25_battle4.png
+  sleep 30; shot 26_battle5.png
+  sleep 30; shot 27_battle6.png
+  sleep 40; shot 28_battle7.png
 fi
+wait_for "ui: active scene now" 300 && shot 29_scene.png
+sleep 5; shot 30_end.png
 shot 13_tap_a.png
 # a second tap in case the first landed on the divider line
 adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
