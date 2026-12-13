@@ -33,11 +33,11 @@ wait_for "LoginScene requested" 240 && shot 03_scene.png
 wait_for "login waiter started" 180 && shot 04_waiter.png
 sleep 10; shot 05_login.png
 wait_for "fast login attempt 1" 180 && shot 06_login1.png
-sleep 15; shot 07_after_login1.png
+sleep 10; shot 07_after_login1.png
 wait_for "fast login attempt 3" 180 && shot 08_login3.png
-sleep 20; shot 09_state.png
-sleep 30; shot 10_late.png
-sleep 30; shot 11_later.png
+sleep 12; shot 09_state.png
+sleep 18; shot 10_late.png
+sleep 18; shot 11_later.png
 # the guest link (الزائر) sits at 966,980 on this layout; the privacy box is
 # already ticked by default. tap it and watch the game's own login path run.
 adb shell input tap 966 980 || true
@@ -50,8 +50,8 @@ done
 shot 13_tap_a.png
 # a second tap in case the first landed on the divider line
 adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
-sleep 20; shot 14_end.png
-sleep 25; shot 15_end2.png
+sleep 15; shot 14_end.png
+sleep 15; shot 15_end2.png
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
 grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
