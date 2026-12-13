@@ -48,6 +48,21 @@ while [ "$n" -lt 120 ]; do
   if adb logcat -d | grep -q "seq step\|net send\|sahara. main"; then break; fi
   sleep 6; n=$((n + 6))
 done
+# step 2: open the story (chapter) panel from the position the game logged for
+# its own btnStory, so the tap is read from the live scene, not guessed.
+if wait_for "ui: btnStory screen" 180; then
+  shot 16_main.png
+  POS=$(adb logcat -d | grep -a "ui: btnStory screen" | tail -1 | sed -E 's/.*\(([-0-9.]+), ([-0-9.]+),.*/\1 \2/')
+  BX=${POS%% *}; BY=${POS##* }
+  if [ -n "$BX" ] && [ -n "$BY" ]; then
+    TX=${BX%%.*}; TY=$(( 1080 - ${BY%%.*} ))
+    echo "tapping btnStory at $TX $TY"
+    adb shell input tap "$TX" "$TY" || true
+  fi
+  sleep 8; shot 17_chapter.png
+  sleep 8; shot 18_chapter2.png
+  sleep 10; shot 19_chapter3.png
+fi
 shot 13_tap_a.png
 # a second tap in case the first landed on the divider line
 adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
