@@ -29,8 +29,9 @@ shot () { adb exec-out screencap -p > "/tmp/shots/$1" || true; }
 
 wait_for "sahara. stage 1" 240 && shot 01_stage1.png
 wait_for "bundle data ready" 180 && shot 02_bundles.png
-wait_for "LoginScene requested" 240 && shot 03_scene.png
-wait_for "login waiter started" 180 && shot 04_waiter.png
+# the build may boot straight into the main scene instead of opening login
+wait_for "booting straight into MainScene\|LoginScene requested" 240 && shot 03_scene.png
+wait_for "MAIN SCENE LOADED\|login waiter started" 240 && shot 04_waiter.png
 sleep 10; shot 05_login.png
 wait_for "fast login attempt 1" 180 && shot 06_login1.png
 sleep 10; shot 07_after_login1.png
