@@ -14,31 +14,35 @@ adb shell pm path com.ziipin.parkour > /tmp/shots/pm_path.txt 2>&1 || true
 sleep 20
 adb logcat -c || true
 adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1
-# the boot chain needs about 105 s on this emulator: login scene lands ~120 s
-sleep 100
-adb exec-out screencap -p > /tmp/shots/01_100s.png || true
-sleep 25
-adb exec-out screencap -p > /tmp/shots/02_125s_login.png || true
-# guest entry line at the bottom of the login screen
+
+# wait on the app's own markers instead of the clock
+wait_for () {
+  local pattern="$1" limit="$2" n=0
+  while [ "$n" -lt "$limit" ]; do
+    if adb logcat -d | grep -q "$pattern"; then return 0; fi
+    sleep 5; n=$((n + 5))
+  done
+  return 1
+}
+
+shot () { adb exec-out screencap -p > "/tmp/shots/$1" || true; }
+
+wait_for "sahara. stage 1" 240 && shot 01_stage1.png
+wait_for "bundle data ready" 180 && shot 02_bundles.png
+wait_for "LoginScene requested" 240 && shot 03_scene.png
+wait_for "login waiter started" 180 && shot 04_waiter.png
+sleep 10; shot 05_login.png
+wait_for "fast login attempt 1" 180 && shot 06_login1.png
+sleep 15; shot 07_after_login1.png
+wait_for "fast login attempt 3" 180 && shot 08_login3.png
+sleep 20; shot 09_state.png
+sleep 30; shot 10_late.png
+sleep 30; shot 11_later.png
 adb shell input tap 940 1000 || true
-sleep 6
-adb exec-out screencap -p > /tmp/shots/03_after_guest.png || true
-sleep 6
-adb exec-out screencap -p > /tmp/shots/04_after_guest2.png || true
-# consent / start dialogs usually sit centre-right
+sleep 8; shot 12_tap_guest.png
 adb shell input tap 1100 700 || true
-sleep 5
-adb exec-out screencap -p > /tmp/shots/05_tap_a.png || true
-adb shell input tap 960 640 || true
-sleep 5
-adb exec-out screencap -p > /tmp/shots/06_tap_b.png || true
-adb shell input tap 1250 700 || true
-sleep 5
-adb exec-out screencap -p > /tmp/shots/07_tap_c.png || true
-sleep 20
-adb exec-out screencap -p > /tmp/shots/08_state.png || true
-sleep 25
-adb exec-out screencap -p > /tmp/shots/09_late.png || true
+sleep 8; shot 13_tap_a.png
+sleep 20; shot 14_end.png
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
 grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
