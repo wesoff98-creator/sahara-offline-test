@@ -49,16 +49,16 @@ launch_app () {
 }
 
 STARTED=0
-for attempt in 1 2 3; do
+for attempt in 1 2; do
   echo "launch attempt $attempt"
   launch_app
-  if wait_for "sahara. stage 1" 200; then STARTED=1; break; fi
+  if wait_for "sahara. stage 1" 150; then STARTED=1; break; fi
   echo "attempt $attempt never reached the launcher stage"
   shot "00_attempt${attempt}_fail.png"
   sleep 10
 done
 if [ "$STARTED" != "1" ]; then
-  echo "app never started after three launches"
+  echo "app never started after two launches"
   adb logcat -d > /tmp/shots/logcat.txt || true
   adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
   grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
