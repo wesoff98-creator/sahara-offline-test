@@ -111,9 +111,17 @@ if wait_for "ui: chapter panel opened by script" 300; then
 fi
 # the driver's own marker: the battle call has been made
 if wait_for "driver .*EnterMainlineBattle ok" 300; then
-  sleep 8; shot 22_battle.png
-  sleep 12; shot 23_battle2.png
-  sleep 20; shot 24_battle3.png
+  # Burst-capture the fight itself. Every frame we ever took 8s or more after the
+  # battle started was already the victory screen, so the fight is over in a few
+  # seconds and has never been photographed. Grab one frame per second from the
+  # instant the battle scene reports in.
+  for i in $(seq 1 20); do
+    shot "b$(printf %02d "$i")_burst.png"
+    sleep 1
+  done
+  shot 22_battle.png
+  sleep 4; shot 23_battle2.png
+  sleep 8; shot 24_battle3.png
   # the battle is won automatically; tap the victory panel to continue
   sleep 4; shot 25_victory.png
   # the continue is the BtnYes button, bottom right on this layout
