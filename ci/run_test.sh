@@ -131,9 +131,9 @@ if wait_for "driver .*EnterMainlineBattle ok" 300; then
 fi
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
+adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
 adb shell am force-stop com.ziipin.parkour || true
 sleep 6
-adb logcat -c || true
 adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || true
 if wait_for "MAIN SCENE LOADED" 240; then
   sleep 25; shot 31_relaunch.png
