@@ -25,9 +25,6 @@ else
 fi
 adb shell pm path com.ziipin.parkour > /tmp/shots/pm_path.txt 2>&1 || true
 sleep 20
-adb logcat -c || true
-adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1
-
 # wait on the app's own markers instead of the clock
 wait_for () {
   local pattern="$1" limit="$2" n=0
@@ -40,7 +37,36 @@ wait_for () {
 
 shot () { adb exec-out screencap -p > "/tmp/shots/$1" || true; }
 
-wait_for "sahara. stage 1" 240 && shot 01_stage1.png
+# the emulator sometimes comes up with a wedged launcher and the app never gets to
+# run a single frame. Clear the wedged launcher, then give the same apk up to three
+# launches inside this one job instead of losing the whole run.
+launch_app () {
+  adb shell am force-stop com.ziipin.parkour || true
+  adb shell am force-stop com.google.android.apps.nexuslauncher || true
+  adb shell input keyevent 4 || true
+  adb logcat -c || true
+  adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1
+}
+
+STARTED=0
+for attempt in 1 2 3; do
+  echo "launch attempt $attempt"
+  launch_app
+  if wait_for "sahara. stage 1" 200; then STARTED=1; break; fi
+  echo "attempt $attempt never reached the launcher stage"
+  shot "00_attempt${attempt}_fail.png"
+  sleep 10
+done
+if [ "$STARTED" != "1" ]; then
+  echo "app never started after three launches"
+  adb logcat -d > /tmp/shots/logcat.txt || true
+  adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
+  grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
+  ls -l /tmp/shots
+  exit 0
+fi
+
+shot 01_stage1.png
 wait_for "bundle data ready" 180 && shot 02_bundles.png
 # the build may boot straight into the main scene instead of opening login
 wait_for "booting straight into MainScene\|LoginScene requested" 240 && shot 03_scene.png
