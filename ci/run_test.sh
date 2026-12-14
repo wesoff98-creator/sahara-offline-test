@@ -167,15 +167,28 @@ adb shell pkill -f 'screencap -p /sdcard' || true
 # scene bundle line rather than a fixed clock time
 BSTART=$(adb logcat -d | grep -a "scene/abscene_010101.data" | head -1 | awk '{print $2}' | cut -d. -f1)
 echo "battle scene marker at ${BSTART:-none}"
+# the battle opens on a loading screen and a comic story cutscene, so skip the story
+# (its skip button sits top right) and keep capturing well past it
+if [ -n "$BSTART" ]; then
+  sleep 18
+  adb shell input tap 1352 40 || true
+  sleep 6
+  adb shell input tap 1352 40 || true
+  sleep 6
+  adb shell input tap 1352 40 || true
+fi
 if [ -n "$BSTART" ]; then
   S0=$(date -d "$BSTART" +%s 2>/dev/null || echo 0)
   adb shell 'ls /sdcard/f_*.png' 2>/dev/null | tr -d '\r' > /tmp/shots/frames_on_device.txt || true
   pulled=0
+  idx=0
   while read -r fpath; do
+    idx=$((idx + 1))
+    [ $((idx % 2)) -eq 0 ] || continue
     [ -z "$fpath" ] && continue
     t=$(basename "$fpath" | sed 's/^f_//; s/\.png$//')
     ts=$(date -d "${t:0:2}:${t:2:2}:${t:4:2}" +%s 2>/dev/null || echo 0)
-    if [ "$S0" -gt 0 ] && [ "$ts" -ge $((S0 - 2)) ] && [ "$ts" -le $((S0 + 45)) ]; then
+    if [ "$S0" -gt 0 ] && [ "$ts" -ge $((S0 - 2)) ] && [ "$ts" -le $((S0 + 200)) ]; then
       adb pull "$fpath" /tmp/shots/ > /dev/null 2>&1 && pulled=$((pulled + 1))
     fi
   done < /tmp/shots/frames_on_device.txt
