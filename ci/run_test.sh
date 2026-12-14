@@ -70,7 +70,8 @@ fi
 # costs a second per frame and the script only gets to the battle block minutes after
 # the driver has already started the fight. Capture on the device instead, once a
 # second for the whole session, and pull the battle window out at the end.
-adb shell rm -f /sdcard/f_*.png || true
+adb shell rm -f /sdcard/f_*.png /sdcard/battle.mp4 || true
+adb shell 'screenrecord --bit-rate 2000000 --time-limit 300 /sdcard/battle.mp4' > /tmp/shots/screenrecord.log 2>&1 &
 adb shell 'i=0; while [ $i -lt 1200 ]; do screencap -p /sdcard/f_$(date +%H%M%S).png; sleep 1; done' > /dev/null 2>&1 &
 CAP_LOOP_PID=$!
 shot 01_stage1.png
@@ -163,9 +164,6 @@ adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
 sleep 15; shot 14_end.png
 sleep 15; shot 15_end2.png
 adb shell pkill -f 'screencap -p /sdcard' || true
-adb shell pkill -f screenrecord || true
-adb pull /sdcard/battle.mp4 /tmp/shots/battle.mp4 > /dev/null 2>&1 || true
-ls -l /tmp/shots/battle.mp4 || true
 # pull the first 45 seconds of the actual fight, keyed off the game's own battle
 # scene bundle line rather than a fixed clock time
 BSTART=$(adb logcat -d | grep -a "scene/abscene_010101.data" | head -1 | awk '{print $2}' | cut -d. -f1)
@@ -204,6 +202,11 @@ if [ -n "$BSTART" ]; then
   done < /tmp/shots/frames_on_device.txt
   echo "pulled $pulled fight frames"
 fi
+adb shell pkill -f screenrecord || true
+sleep 2
+adb shell ls -l /sdcard/battle.mp4 > /tmp/shots/battle_ls.txt 2>&1 || true
+adb pull /sdcard/battle.mp4 /tmp/shots/battle.mp4 > /tmp/shots/battle_pull.txt 2>&1 || true
+cat /tmp/shots/screenrecord.log /tmp/shots/battle_ls.txt /tmp/shots/battle_pull.txt || true
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
 grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
