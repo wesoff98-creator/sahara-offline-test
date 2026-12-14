@@ -123,6 +123,17 @@ if wait_for "driver .*EnterMainlineBattle ok" 300; then
   adb shell input tap 720 700 || true
   sleep 10; shot 28_after3.png
 fi
+# persistence: kill the app and relaunch it, then photograph the chapter screen
+# before the driver enters a battle again (it waits ~18 s after the scene loads)
+adb shell am force-stop com.ziipin.parkour || true
+sleep 6
+adb logcat -c || true
+adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || true
+if wait_for "MAIN SCENE LOADED" 240; then
+  sleep 8; shot 31_relaunch.png
+  sleep 6; shot 32_relaunch2.png
+  sleep 6; shot 33_relaunch3.png
+fi
 wait_for "ui: active scene now" 300 && shot 29_scene.png
 sleep 5; shot 30_end.png
 shot 13_tap_a.png
