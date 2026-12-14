@@ -115,13 +115,19 @@ if wait_for "driver .*EnterMainlineBattle ok" 300; then
   sleep 12; shot 23_battle2.png
   sleep 20; shot 24_battle3.png
   # the battle is won automatically; tap the victory panel to continue
-  adb shell input tap 720 700 || true
-  sleep 8; shot 25_victory.png
-  adb shell input tap 720 700 || true
-  sleep 10; shot 26_after_victory.png
-  sleep 10; shot 27_after2.png
-  adb shell input tap 720 700 || true
-  sleep 10; shot 28_after3.png
+  sleep 4; shot 25_victory.png
+  # the continue is the BtnYes button, bottom right on this layout
+  for XY in "1478 961" "1400 940" "1200 900" "960 860"; do
+    adb shell input tap $XY || true
+    sleep 4
+  done
+  sleep 6; shot 26_after_victory.png
+  sleep 8; shot 27_after2.png
+  for XY in "1478 961" "1400 940"; do
+    adb shell input tap $XY || true
+    sleep 4
+  done
+  sleep 8; shot 28_after3.png
 fi
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
