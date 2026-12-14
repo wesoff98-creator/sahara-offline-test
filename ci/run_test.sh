@@ -109,14 +109,19 @@ if wait_for "ui: chapter panel opened by script" 300; then
   sleep 6; shot 20_chapter.png
   sleep 8; shot 21_chapter2.png
 fi
-if wait_for "ui: battle start requested" 240; then
-  sleep 10; shot 22_battle.png
-  sleep 10; shot 23_battle2.png
+# the driver's own marker: the battle call has been made
+if wait_for "driver .*EnterMainlineBattle ok" 300; then
+  sleep 8; shot 22_battle.png
+  sleep 12; shot 23_battle2.png
   sleep 20; shot 24_battle3.png
-  sleep 30; shot 25_battle4.png
-  sleep 30; shot 26_battle5.png
-  sleep 30; shot 27_battle6.png
-  sleep 40; shot 28_battle7.png
+  # the battle is won automatically; tap the victory panel to continue
+  adb shell input tap 720 700 || true
+  sleep 8; shot 25_victory.png
+  adb shell input tap 720 700 || true
+  sleep 10; shot 26_after_victory.png
+  sleep 10; shot 27_after2.png
+  adb shell input tap 720 700 || true
+  sleep 10; shot 28_after3.png
 fi
 wait_for "ui: active scene now" 300 && shot 29_scene.png
 sleep 5; shot 30_end.png
