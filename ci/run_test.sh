@@ -163,12 +163,22 @@ adb logcat -d | grep -q "seq step" || adb shell input tap 966 978 || true
 sleep 15; shot 14_end.png
 sleep 15; shot 15_end2.png
 adb shell pkill -f 'screencap -p /sdcard' || true
+adb shell pkill -f screenrecord || true
+adb pull /sdcard/battle.mp4 /tmp/shots/battle.mp4 > /dev/null 2>&1 || true
+ls -l /tmp/shots/battle.mp4 || true
 # pull the first 45 seconds of the actual fight, keyed off the game's own battle
 # scene bundle line rather than a fixed clock time
 BSTART=$(adb logcat -d | grep -a "scene/abscene_010101.data" | head -1 | awk '{print $2}' | cut -d. -f1)
 echo "battle scene marker at ${BSTART:-none}"
 # the battle opens on a loading screen and a comic story cutscene, so skip the story
 # (its skip button sits top right) and keep capturing well past it
+# frames alone keep landing on the wrong beat (loading, briefing, cutscene), so record
+# the battle as video too and pull it out whole
+if [ -n "$BSTART" ]; then
+  adb shell rm -f /sdcard/battle.mp4 || true
+  adb shell 'screenrecord --bit-rate 2000000 --time-limit 200 /sdcard/battle.mp4' > /dev/null 2>&1 &
+  REC_PID=$!
+fi
 if [ -n "$BSTART" ]; then
   sleep 18
   adb shell input tap 1352 40 || true
