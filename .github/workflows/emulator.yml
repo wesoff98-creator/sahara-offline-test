@@ -18,6 +18,9 @@ on:
         description: "emulator image target"
         required: true
         default: "default"
+permissions:
+  contents: read
+  actions: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -80,6 +83,20 @@ jobs:
           emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash ci/run_test.sh
+      - name: re-dispatch after a dead emulator boot
+        if: failure() && github.run_attempt < 3
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILE: ${{ inputs.file }}
+          MODE: ${{ inputs.mode }}
+          API: ${{ inputs.api }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          echo "re-dispatching $FILE after a failed attempt"
+          curl -s -X POST -H "Authorization: token $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/emulator.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"file\":\"$FILE\",\"mode\":\"$MODE\",\"api\":\"$API\",\"target\":\"$TARGET\"}}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
