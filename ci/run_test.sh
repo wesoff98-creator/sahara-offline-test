@@ -174,14 +174,14 @@ adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
 adb shell am force-stop com.ziipin.parkour || true
 sleep 6
 adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || true
-# the game opens a Play Games sign-in on a fresh launch and that dialog owns the screen;
-# dismiss it (back) so the relaunch frames actually show the chapter map
-sleep 12; adb shell input keyevent 4 || true
-sleep 6; adb shell input keyevent 4 || true
+# the game opens a Play Games sign-in about 45 s after a fresh launch and that dialog owns
+# the screen, so photograph the chapter map early and often instead of pressing back
+# (back closes the game itself, which is what happened on the first attempt)
 if wait_for "MAIN SCENE LOADED" 240; then
-  sleep 25; shot 31_relaunch.png
-  sleep 20; shot 32_relaunch2.png
-  sleep 20; shot 33_relaunch3.png
+  sleep 3;  shot 31_relaunch.png
+  sleep 7;  shot 32_relaunch2.png
+  sleep 10; shot 33_relaunch3.png
+  sleep 15; shot 34_relaunch4.png
 fi
 wait_for "ui: active scene now" 300 && shot 29_scene.png
 sleep 5; shot 30_end.png
