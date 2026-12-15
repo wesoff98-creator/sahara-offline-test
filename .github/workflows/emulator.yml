@@ -22,6 +22,10 @@ on:
         description: "optional control asset: the last green apk, run on the same machine in the same hour"
         required: false
         default: ""
+      gpu:
+        description: "emulator gpu mode: swiftshader_indirect (software) or swangle_indirect (host GL)"
+        required: false
+        default: "swiftshader_indirect"
 permissions:
   contents: read
   actions: write
@@ -85,7 +89,7 @@ jobs:
           arch: x86_64
           disable-animations: false
           emulator-boot-timeout: 1800
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash ci/run_test.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -144,7 +148,7 @@ jobs:
           arch: x86_64
           disable-animations: false
           emulator-boot-timeout: 1800
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: bash ci/run_control.sh
       - uses: actions/upload-artifact@v4
         if: always()
