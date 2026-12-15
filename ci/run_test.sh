@@ -71,7 +71,6 @@ fi
 # the driver has already started the fight. Capture on the device instead, once a
 # second for the whole session, and pull the battle window out at the end.
 adb shell rm -f /sdcard/f_*.png /sdcard/battle.mp4 || true
-adb shell 'screenrecord --bit-rate 2000000 --time-limit 180 /sdcard/battle.mp4' > /tmp/shots/screenrecord.log 2>&1 &
 adb shell 'i=0; while [ $i -lt 1200 ]; do screencap -p /sdcard/f_$(date +%H%M%S).png; sleep 1; done' > /dev/null 2>&1 &
 CAP_LOOP_PID=$!
 shot 01_stage1.png
@@ -174,7 +173,7 @@ echo "battle scene marker at ${BSTART:-none}"
 # the battle as video too and pull it out whole
 if [ -n "$BSTART" ]; then
   adb shell rm -f /sdcard/battle.mp4 || true
-  adb shell 'screenrecord --bit-rate 2000000 --time-limit 200 /sdcard/battle.mp4' > /dev/null 2>&1 &
+  adb shell 'screenrecord --size 720x480 --bit-rate 1500000 --time-limit 130 /sdcard/battle.mp4' > /tmp/shots/screenrecord.log 2>&1 &
   REC_PID=$!
 fi
 if [ -n "$BSTART" ]; then
@@ -196,7 +195,7 @@ if [ -n "$BSTART" ]; then
     [ -z "$fpath" ] && continue
     t=$(basename "$fpath" | sed 's/^f_//; s/\.png$//')
     ts=$(date -d "${t:0:2}:${t:2:2}:${t:4:2}" +%s 2>/dev/null || echo 0)
-    if [ "$S0" -gt 0 ] && [ "$ts" -ge $((S0 - 2)) ] && [ "$ts" -le $((S0 + 200)) ]; then
+    if [ "$S0" -gt 0 ] && [ "$ts" -ge $((S0 + 120)) ] && [ "$ts" -le $((S0 + 205)) ]; then
       adb pull "$fpath" /tmp/shots/ > /dev/null 2>&1 && pulled=$((pulled + 1))
     fi
   done < /tmp/shots/frames_on_device.txt
