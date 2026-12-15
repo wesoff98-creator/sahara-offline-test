@@ -76,10 +76,11 @@ adb shell 'i=0; while [ $i -lt 1200 ]; do screencap -p /sdcard/f_$(date +%H%M%S)
 CAP_LOOP_PID=$!
 # fail fast on a dead emulator instead of burning 45 minutes: three minutes after
 # launch the app must have produced real log lines
-sleep 170
+sleep 240
 BOOT_LINES=$(adb logcat -d 2>/dev/null | grep -a -c "sahara" || true)
-echo "sahara log lines after 3 min: ${BOOT_LINES}"
-if [ "${BOOT_LINES:-0}" -lt 5 ]; then
+MAIN_SCENE=$(adb logcat -d 2>/dev/null | grep -a -c "MAIN SCENE LOADED" || true)
+echo "sahara log lines after 4 min: ${BOOT_LINES}, main scene loaded: ${MAIN_SCENE}"
+if [ "${BOOT_LINES:-0}" -lt 5 ] || [ "${MAIN_SCENE:-0}" -lt 1 ]; then
   echo "dead emulator boot"
   exit 1
 fi
