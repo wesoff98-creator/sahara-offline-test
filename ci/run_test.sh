@@ -74,6 +74,15 @@ adb shell rm -f /sdcard/f_*.png /sdcard/battle.mp4 /sdcard/v_*.mp4 || true
 adb shell 'i=0; while [ $i -lt 14 ]; do screenrecord --size 720x480 --bit-rate 1500000 --time-limit 25 /sdcard/v_$(date +%H%M%S).mp4; i=$((i+1)); done' > /tmp/shots/record_loop.log 2>&1 &
 adb shell 'i=0; while [ $i -lt 1200 ]; do screencap -p /sdcard/f_$(date +%H%M%S).png; sleep 1; done' > /dev/null 2>&1 &
 CAP_LOOP_PID=$!
+# fail fast on a dead emulator instead of burning 45 minutes: three minutes after
+# launch the app must have produced real log lines
+sleep 170
+BOOT_LINES=$(adb logcat -d 2>/dev/null | grep -a -c "sahara" || true)
+echo "sahara log lines after 3 min: ${BOOT_LINES}"
+if [ "${BOOT_LINES:-0}" -lt 5 ]; then
+  echo "dead emulator boot"
+  exit 1
+fi
 shot 01_stage1.png
 wait_for "bundle data ready" 180 && shot 02_bundles.png
 # the build may boot straight into the main scene instead of opening login
@@ -221,5 +230,10 @@ cat /tmp/shots/screenrecord.log /tmp/shots/battle_ls.txt /tmp/shots/battle_pull.
 adb logcat -d > /tmp/shots/logcat.txt || true
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
 grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
+BIG=$(find /tmp/shots/chunks -name 'v_*.mp4' -size +25k 2>/dev/null | wc -l)
+echo "usable takes over 25k: ${BIG}"
+if [ "${BIG:-0}" -eq 0 ]; then
+  echo "no usable takes: every recording is a black screen"
+fi
 ls -l /tmp/shots
 exit 0
