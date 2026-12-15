@@ -81,6 +81,10 @@ BOOT_LINES=$(adb logcat -d 2>/dev/null | grep -a -c "sahara" || true)
 MAIN_SCENE=$(adb logcat -d 2>/dev/null | grep -a -c "MAIN SCENE LOADED" || true)
 echo "sahara log lines after 4 min: ${BOOT_LINES}, main scene loaded: ${MAIN_SCENE}"
 if [ "${BOOT_LINES:-0}" -lt 5 ] || [ "${MAIN_SCENE:-0}" -lt 1 ]; then
+  # keep the evidence before failing: without this the artifact held no logs at all
+  adb logcat -d > /tmp/shots/logcat.txt || true
+  adb logcat -d | grep -a "sahara" > /tmp/shots/sahara.txt || true
+  grep -a "Unity   :" /tmp/shots/logcat.txt > /tmp/shots/unity.txt || true
   echo "dead emulator boot"
   exit 1
 fi
