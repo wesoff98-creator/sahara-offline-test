@@ -174,6 +174,10 @@ adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
 adb shell am force-stop com.ziipin.parkour || true
 sleep 6
 adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || true
+# the game opens a Play Games sign-in on a fresh launch and that dialog owns the screen;
+# dismiss it (back) so the relaunch frames actually show the chapter map
+sleep 12; adb shell input keyevent 4 || true
+sleep 6; adb shell input keyevent 4 || true
 if wait_for "MAIN SCENE LOADED" 240; then
   sleep 25; shot 31_relaunch.png
   sleep 20; shot 32_relaunch2.png
