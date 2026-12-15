@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -x
 mkdir -p /tmp/shots
+# the device log rotates in ~15 minutes at default size, which lost the whole presync
+# block from the v152 run; give it room and save a copy early as well as at the end
+adb logcat -G 16M || true
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put secure immersive_mode_confirmations confirmed || true
 adb shell wm size 1920x1080 || true
@@ -37,6 +40,9 @@ wait_for () {
 
 shot () { adb exec-out screencap -p > "/tmp/shots/$1" || true; }
 
+# keep the sahara log while the buffer is still fresh
+snap_log () { adb logcat -d | grep -a '\[sahara\]' > "/tmp/shots/$1" || true; }
+
 # the emulator sometimes comes up with a wedged launcher and the app never gets to
 # run a single frame. Clear the wedged launcher, then give the same apk up to three
 # launches inside this one job instead of losing the whole run.
@@ -65,6 +71,9 @@ if [ "$STARTED" != "1" ]; then
   ls -l /tmp/shots
   exit 0
 fi
+
+# first snapshot the moment the app is up, while nothing has rotated yet
+snap_log sahara_stage1.txt
 
 # The fight is over before the host-side screenshots reach it: the host shot helper
 # costs a second per frame and the script only gets to the battle block minutes after
