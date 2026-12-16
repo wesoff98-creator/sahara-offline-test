@@ -32,12 +32,14 @@ done
 adb exec-out screencap -p > "$SHOT/20_game.png" || true
 # ask it for one prop, which makes it write its save, then for a save
 adb shell "echo prop 1 1000 > $ADM" || true
-sleep 6
+sleep 20
 adb shell "echo save > $ADM" || true
-sleep 6
+sleep 20
 adb exec-out screencap -p > "$SHOT/30_after.png" || true
-adb shell "cat $SAV" > "$SHOT/game_save.json" 2>&1 || true
 adb shell "ls -l /sdcard/Android/data/com.ziipin.parkour/files/" > "$SHOT/files.txt" 2>&1 || true
+adb shell "find /sdcard/Android/data/com.ziipin.parkour -name '*save*' -o -name '*.json'" > "$SHOT/found.txt" 2>&1 || true
+adb shell "cat $SAV" > "$SHOT/game_save.json" 2>&1 || true
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/sahara_save.txt" > "$SHOT/sahara_save.txt" 2>&1 || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "\[sahara\]" | tail -40 > "$SHOT/sahara.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
