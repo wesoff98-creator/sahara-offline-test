@@ -93,17 +93,6 @@ public class SaharaMenu {
 
     public static void build(LinearLayout parent, Context context) {
         ctx = context;
-        header(parent, "PROGRESS");
-        row(parent, "Clear 010101", "cp 010101 3");
-        row(parent, "Clear 010102", "cp 010102 3");
-        row(parent, "Clear 010103", "cp 010103 3");
-        row(parent, "Refresh progress", "refresh 5001");
-
-        header(parent, "PLAYER");
-        row(parent, "Actor level 99", "lvl 99");
-        row(parent, "Actor level 1", "lvl 1");
-        row(parent, "Save now", "save");
-
         header(parent, "RESOURCES");
         // ids read from the game's own tables: 1 is gold (ذهب), 2 is the blue crystal (كريستال)
         row(parent, "GOLD  +1000", "prop 1 1000");
@@ -113,6 +102,17 @@ public class SaharaMenu {
         header(parent, "WEAPONS");
         row(parent, "ADD WEAPON 10101 (5 star)", "weapon 10101 5 1");
         inputRow(parent, "Add weapon (id, star)", "weapon");
+
+        header(parent, "PLAYER");
+        row(parent, "Actor level 99", "lvl 99");
+        row(parent, "Actor level 1", "lvl 1");
+        row(parent, "Save now", "save");
+
+        header(parent, "PROGRESS");
+        row(parent, "Clear 010101", "cp 010101 3");
+        row(parent, "Clear 010102", "cp 010102 3");
+        row(parent, "Clear 010103", "cp 010103 3");
+        row(parent, "Refresh progress", "refresh 5001");
 
         header(parent, "STATE");
         row(parent, "Dump state to log", "dump");
