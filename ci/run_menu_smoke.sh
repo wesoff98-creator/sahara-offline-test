@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Boot, install, let the game reach its map, open the menu, press GOLD then GEMS, and photograph
-# the game's own counter with the panel still open. Coordinates are the emulator's 640x320 space.
+# Boot, install, let the game settle, read the save's real gold/gems, press GOLD in the panel,
+# read them again. The dump lines are the proof; the frames show the screen at each step.
 set -u
 SHOT=/tmp/shots
 mkdir -p "$SHOT"
 BT="$ANDROID_HOME/build-tools/36.0.0"
 AS="$BT/apksigner"
 KS=/tmp/ci.jks
+ADM=/sdcard/Android/data/com.ziipin.parkour/files/admin.txt
 keytool -genkeypair -keystore $KS -storepass ci123456 -keypass ci123456 -alias ci \
   -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ci" >/dev/null 2>&1
 for f in com.ziipin.parkour.apk config.arm64_v8a.apk baseAssetPack.apk battleSceneAssetPack.apk; do
@@ -20,27 +21,22 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
-sleep 70
-adb exec-out screencap -p > "$SHOT/10_loading.png" || true
-sleep 70
-adb exec-out screencap -p > "$SHOT/20_map_before.png" || true
-# the immersive notice sits over the game; its own Got it button
-adb shell input tap 511 191 || true
-sleep 3
-adb exec-out screencap -p > "$SHOT/21_map_clean.png" || true
-# no press at all for eight seconds: the number must sit still on its own
-sleep 8
-adb exec-out screencap -p > "$SHOT/22_baseline_still.png" || true
+sleep 140
+adb exec-out screencap -p > "$SHOT/20_hub.png" || true
+# ask the game for its own numbers before anything is pressed
+adb shell "echo dump > $ADM" || true
+sleep 4
+adb exec-out screencap -p > "$SHOT/21_before_dump.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
-# GOLD +1000 is the first row under the RESOURCES header; one press, then let it settle
+# GOLD +1000 is the first row under the RESOURCES header
 adb shell input tap 250 116 || true
-sleep 8
-adb exec-out screencap -p > "$SHOT/40_gold_once.png" || true
-adb shell input tap 250 116 || true
-sleep 8
-adb exec-out screencap -p > "$SHOT/41_gold_twice.png" || true
+sleep 6
+adb exec-out screencap -p > "$SHOT/40_after_gold.png" || true
+adb shell "echo dump > $ADM" || true
+sleep 4
+adb exec-out screencap -p > "$SHOT/41_after_dump.png" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
