@@ -174,14 +174,20 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
-# v176: press the admin panel rows with a real touch, then photograph each press.
-# Row rects measured from the frame: rows sit at y 120-215, 237-332, 354-449 on a 1920x1080 screen.
-adb shell input tap 300 167 || true
+# v180: press the admin panel rows with a real touch. Panel is 900x700 at (28,-28) in a
+# 1920x1080 reference, rows at y 132-232, 248-348, 364-464, 480-580, toggle at (1792,70).
+adb shell input tap 478 182 || true
 sleep 3; shot 50_tap_gems.png
-adb shell input tap 300 285 || true
+adb shell input tap 478 298 || true
 sleep 3; shot 51_tap_stars.png
-adb shell input tap 300 401 || true
+adb shell input tap 478 414 || true
 sleep 3; shot 52_tap_save.png
+adb shell input tap 1792 70 || true
+sleep 3; shot 53_tap_hide.png
+adb shell input tap 1792 70 || true
+sleep 3; shot 54_tap_show.png
+adb shell input tap 478 530 || true
+sleep 3; shot 55_tap_clear.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # v178: press the chapter map's own buttons, in the order the app logged them, and see
 # whether the game opens a fight by itself. One screenshot per press.
