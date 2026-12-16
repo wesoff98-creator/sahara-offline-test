@@ -174,19 +174,20 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
-# v181: press the admin panel rows with a real touch. Panel is 470x390 at (20,-20) in a
-# 1920x1080 reference, rows at y 84-140, 148-204, 212-268, 276-332, toggle at (1820,46).
-adb shell input touchscreen tap 255 112 || true
+# v184: the emulator takes adb tap coordinates in the app's own 1280x720 space, not in the
+# 1920x1080 screenshot space - v182 proved it by hitting row 1 with y=112. Panel is 470x390 at
+# (20,-20), rows at y 84-140, 148-204, 212-268, 276-332 on x 24-316, toggle at (1180-1267, 13-48).
+adb shell input tap 170 112 || true
 sleep 3; shot 50_tap_gems.png
-adb shell input touchscreen tap 255 176 || true
+adb shell input tap 170 176 || true
 sleep 3; shot 51_tap_stars.png
-adb shell input touchscreen tap 255 240 || true
+adb shell input tap 170 240 || true
 sleep 3; shot 52_tap_save.png
-adb shell input touchscreen tap 1820 46 || true
+adb shell input tap 1213 31 || true
 sleep 3; shot 53_tap_hide.png
-adb shell input touchscreen tap 1820 46 || true
+adb shell input tap 1213 31 || true
 sleep 3; shot 54_tap_show.png
-adb shell input touchscreen tap 255 304 || true
+adb shell input tap 170 304 || true
 sleep 3; shot 55_tap_clear.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # v178: press the chapter map's own buttons, in the order the app logged them, and see
