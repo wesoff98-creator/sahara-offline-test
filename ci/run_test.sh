@@ -206,7 +206,7 @@ adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # v190: prove the admin bridge without the native menu yet - write the command file the menu
 # will write, and check the game applies it and re-draws.
 adb shell "mkdir -p /sdcard/Android/data/com.ziipin.parkour/files" || true
-adb shell "printf 'lvl 99\ncp 010102 3\ndump\nsave\n' > /sdcard/Android/data/com.ziipin.parkour/files/admin.txt" || true
+adb shell "printf 'cfgconst\ndump\n' > /sdcard/Android/data/com.ziipin.parkour/files/admin.txt" || true
 sleep 8
 adb logcat -d | grep -a "bridge:" > /tmp/shots/bridge.txt || true
 shot 60_after_bridge.png
