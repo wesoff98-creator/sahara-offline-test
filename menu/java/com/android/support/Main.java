@@ -21,7 +21,20 @@ public class Main {
             } catch (Throwable ignored) {
             }
         }
-        StartWithoutPermission(context);
+        // The overlay must live in a window that outlives our activity: this activity starts the
+        // game's activity and immediately goes to the background, so a view added to its own window
+        // disappears with it. The Launcher service owns a TYPE_APPLICATION_OVERLAY window instead.
+        try {
+            android.content.Intent svc = new android.content.Intent(context, Launcher.class);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                context.startForegroundService(svc);
+            } else {
+                context.startService(svc);
+            }
+            android.util.Log.i("Mod_menu", "launcher service started");
+        } catch (Throwable t) {
+            android.util.Log.e("Mod_menu", "service start failed: " + t);
+        }
     }
 
     public static void StartWithoutPermission(Context context) {
