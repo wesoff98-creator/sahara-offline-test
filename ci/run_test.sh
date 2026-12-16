@@ -30,9 +30,9 @@ adb shell pm path com.ziipin.parkour > /tmp/shots/pm_path.txt 2>&1 || true
 # v191: the floating menu needs the overlay permission granted without a human on the emulator
 adb shell appops set com.ziipin.parkour SYSTEM_ALERT_WINDOW allow || true
 adb shell am start -n com.ziipin.parkour/com.android.support.MainActivity > /tmp/shots/menu_launch.txt 2>&1 || true
-sleep 4
-adb logcat -d | grep -a "Mod_menu\|AndroidRuntime\|FATAL" > /tmp/shots/menu_log.txt || true
-shot 05b_menu.png
+sleep 12
+adb exec-out screencap -p > /tmp/shots/05b_menu.png || true
+adb logcat -d | grep -a "Mod_menu\|AndroidRuntime\|FATAL\|support.Menu" > /tmp/shots/menu_log.txt || true
 sleep 20
 # wait on the app's own markers instead of the clock
 wait_for () {
