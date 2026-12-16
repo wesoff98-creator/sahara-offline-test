@@ -31,8 +31,8 @@ sleep 2
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
-# the immersive-mode notice sits over the middle of the menu; back dismisses it
-adb shell input keyevent 4 || true
+# the immersive-mode notice sits over the middle of the menu; press its own Got it button
+adb shell input tap 508 194 || true
 sleep 3
 adb exec-out screencap -p > "$SHOT/32_menu_clean.png" || true
 adb shell dumpsys window windows > "$SHOT/windows_clean.txt" 2>&1 || true
