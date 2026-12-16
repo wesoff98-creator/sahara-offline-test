@@ -174,21 +174,28 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
-# v184: the emulator takes adb tap coordinates in the app's own 1280x720 space, not in the
-# 1920x1080 screenshot space - v182 proved it by hitting row 1 with y=112. Panel is 470x390 at
-# (20,-20), rows at y 84-140, 148-204, 212-268, 276-332 on x 24-316, toggle at (1180-1267, 13-48).
+# v185: the panel is three pages in the same 470x390 box. Rows at x=170, y=112/176/240/304 in the
+# app's 1280x720 space; page buttons at (255,251) and (301,251); toggle at (1213,31).
 adb shell input tap 170 112 || true
-sleep 3; shot 50_tap_gems.png
+sleep 3; shot 50_p1_row1.png
 adb shell input tap 170 176 || true
-sleep 3; shot 51_tap_stars.png
+sleep 3; shot 51_p1_row2.png
 adb shell input tap 170 240 || true
-sleep 3; shot 52_tap_save.png
-adb shell input tap 1213 31 || true
-sleep 3; shot 53_tap_hide.png
-adb shell input tap 1213 31 || true
-sleep 3; shot 54_tap_show.png
+sleep 3; shot 52_p1_row3.png
 adb shell input tap 170 304 || true
-sleep 3; shot 55_tap_clear.png
+sleep 3; shot 53_p1_row4.png
+adb shell input tap 301 251 || true
+sleep 3; shot 54_page2.png
+adb shell input tap 170 112 || true
+sleep 3; shot 55_p2_row1.png
+adb shell input tap 301 251 || true
+sleep 3; shot 56_page3.png
+adb shell input tap 170 112 || true
+sleep 3; shot 57_p3_row1.png
+adb shell input tap 1213 31 || true
+sleep 3; shot 58_hidden.png
+adb shell input tap 1213 31 || true
+sleep 3; shot 59_shown.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # v178: press the chapter map's own buttons, in the order the app logged them, and see
 # whether the game opens a fight by itself. One screenshot per press.
