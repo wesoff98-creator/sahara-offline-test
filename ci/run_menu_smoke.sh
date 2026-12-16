@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Boot, install the menu APK, let the game reach its map, open the menu, press the GOLD row,
-# and photograph the game's own counter to see whether the number moved.
+# Boot, install, let the game reach its map, open the menu, press GOLD then GEMS, and photograph
+# the game's own counter with the panel still open. Coordinates are the emulator's 640x320 space.
 set -u
 SHOT=/tmp/shots
 mkdir -p "$SHOT"
@@ -20,27 +20,27 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
-# give the game time to leave the loading screen and reach the hub map
-sleep 65
-adb exec-out screencap -p > "$SHOT/10_map_before.png" || true
-# clear whatever system dialog sits over the game, then press the bubble
-adb shell input tap 893 189 || true
-sleep 2
+sleep 70
+adb exec-out screencap -p > "$SHOT/10_loading.png" || true
+sleep 70
+adb exec-out screencap -p > "$SHOT/20_map_before.png" || true
+# the immersive notice sits over the game; its own Got it button
+adb shell input tap 511 191 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/21_map_clean.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
-adb shell input tap 508 194 || true
-sleep 3
-adb exec-out screencap -p > "$SHOT/32_menu_clean.png" || true
-# GOLD +1000 is now the first row of the panel
-adb shell input tap 250 232 || true
+# GOLD +1000 is the first row under the RESOURCES header
+adb shell input tap 250 116 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/40_after_gold.png" || true
-# and the gems row right under it
-adb shell input tap 250 300 || true
+adb shell input tap 250 164 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/41_after_gems.png" || true
+adb shell input tap 250 116 || true
+sleep 4
+adb exec-out screencap -p > "$SHOT/42_gold_again.png" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
-adb logcat -d | grep -a "\[sahara\]" | tail -60 > "$SHOT/sahara.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
