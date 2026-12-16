@@ -14,6 +14,8 @@ for f in com.ziipin.parkour.apk config.arm64_v8a.apk baseAssetPack.apk battleSce
   "$AS" sign --ks $KS --ks-pass pass:ci123456 --key-pass pass:ci123456 \
     --in /tmp/app/x/$f --out /tmp/app/x/s_$f && mv /tmp/app/x/s_$f /tmp/app/x/$f || echo "SIGN FAILED $f"
 done
+adb uninstall com.ziipin.parkour || true
+adb shell rm -rf /sdcard/Android/data/com.ziipin.parkour || true
 adb install-multiple -r -t /tmp/app/x/com.ziipin.parkour.apk /tmp/app/x/config.arm64_v8a.apk \
   /tmp/app/x/baseAssetPack.apk /tmp/app/x/battleSceneAssetPack.apk
 adb shell appops set com.ziipin.parkour SYSTEM_ALERT_WINDOW allow || true
@@ -47,9 +49,8 @@ adb shell "echo weapon 10101 5 1 > $ADM" || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/60_after_all.png" || true
 adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
-# ask the game which config tables it carries, for the chapter and item lists
-adb shell "echo cfgconst > $ADM" || true
-sleep 6
+# the seed save is the point of this run: photograph the map and the top bar
+sleep 10
 adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
 adb logcat -d | grep -a "const: " > "$SHOT/consts.txt" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
