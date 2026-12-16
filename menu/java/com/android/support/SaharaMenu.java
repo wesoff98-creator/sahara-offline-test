@@ -93,6 +93,9 @@ public class SaharaMenu {
 
     public static void build(LinearLayout parent, Context context) {
         ctx = context;
+        header(parent, "EVERYTHING");
+        row(parent, "GIVE ALL (items, weapons, stages)", "all");
+
         header(parent, "RESOURCES");
         // ids read from the game's own tables: 1 is gold (ذهب), 2 is the blue crystal (كريستال)
         row(parent, "GOLD  +1000", "prop 1 1000");
