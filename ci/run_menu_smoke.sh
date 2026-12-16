@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Boot the emulator, install the menu APK, start it the way a finger does, and photograph the
+# overlay. Nothing else: no game play, no relaunch, no taps.
+set -u
+SHOT=/tmp/shots
+mkdir -p "$SHOT"
+BT="$ANDROID_HOME/build-tools/36.0.0"
+AS="$BT/apksigner"
+KS=/tmp/ci.jks
+keytool -genkeypair -keystore $KS -storepass ci123456 -keypass ci123456 -alias ci \
+  -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ci" >/dev/null 2>&1
+for f in com.ziipin.parkour.apk config.arm64_v8a.apk baseAssetPack.apk battleSceneAssetPack.apk; do
+  "$AS" sign --ks $KS --ks-pass pass:ci123456 --key-pass pass:ci123456 \
+    --in /tmp/app/x/$f --out /tmp/app/x/s_$f && mv /tmp/app/x/s_$f /tmp/app/x/$f || echo "SIGN FAILED $f"
+done
+adb install-multiple -r -t /tmp/app/x/com.ziipin.parkour.apk /tmp/app/x/config.arm64_v8a.apk \
+  /tmp/app/x/baseAssetPack.apk /tmp/app/x/battleSceneAssetPack.apk
+adb shell appops set com.ziipin.parkour SYSTEM_ALERT_WINDOW allow || true
+adb logcat -c || true
+adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
+sleep 20
+adb exec-out screencap -p > "$SHOT/10_after20s.png" || true
+sleep 20
+adb exec-out screencap -p > "$SHOT/20_after40s.png" || true
+adb shell dumpsys window windows > "$SHOT/windows.txt" 2>&1 || true
+adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
+adb logcat -d | grep -a "ActivityTaskManager.*ziipin" > "$SHOT/starts.txt" || true
+adb logcat -d > "$SHOT/logcat.txt" || true
