@@ -197,6 +197,14 @@ sleep 3; shot 58_hidden.png
 adb shell input tap 1223 31 || true
 sleep 3; shot 59_shown.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
+# v190: prove the admin bridge without the native menu yet - write the command file the menu
+# will write, and check the game applies it and re-draws.
+adb shell "mkdir -p /sdcard/Android/data/com.ziipin.parkour/files" || true
+adb shell "printf 'lvl 99\ncp 010102 3\ndump\nsave\n' > /sdcard/Android/data/com.ziipin.parkour/files/admin.txt" || true
+sleep 8
+adb logcat -d | grep -a "bridge:" > /tmp/shots/bridge.txt || true
+shot 60_after_bridge.png
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin.txt" > /tmp/shots/admin_after.txt 2>&1 || true
 # v178: press the chapter map's own buttons, in the order the app logged them, and see
 # whether the game opens a fight by itself. One screenshot per press.
 adb logcat -d | grep -a "mapbtns:\|maptap " > /tmp/shots/mapbtns.txt || true
