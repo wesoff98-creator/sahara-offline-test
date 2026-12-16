@@ -50,6 +50,8 @@ public class Launcher extends Service {
         super.onCreate();
         goForeground();
 
+        writeSeed();
+
         menu = new Menu(this);
         menu.SetWindowManagerWindowService();
         menu.ShowMenu();
@@ -62,6 +64,27 @@ public class Launcher extends Service {
                 handler.postDelayed(this, 1000);
             }
         });
+    }
+
+    /** Drop the GIVE ALL tables next to the save so the Lua side can read them. */
+    private void writeSeed() {
+        try {
+            java.io.File dir = getExternalFilesDir(null);
+            if (dir == null) {
+                dir = getFilesDir();
+            }
+            java.io.File f = new java.io.File(dir, "sahara_seed.json");
+            if (f.exists() && f.length() > 1000) {
+                return;
+            }
+            java.io.FileWriter w = new java.io.FileWriter(f, false);
+            w.write(Seed.DATA);
+            w.flush();
+            w.close();
+            android.util.Log.i("Mod_menu", "seed written " + f.getAbsolutePath() + " " + f.length());
+        } catch (Throwable t) {
+            android.util.Log.e("Mod_menu", "seed write failed: " + t);
+        }
     }
 
     @Override
