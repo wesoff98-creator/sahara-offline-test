@@ -23,8 +23,11 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
-sleep 140
+sleep 200
 adb exec-out screencap -p > "$SHOT/20_screen.png" || true
+adb shell input tap 511 191 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/21_hub.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
