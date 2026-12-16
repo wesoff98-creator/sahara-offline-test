@@ -112,5 +112,13 @@ public class SaharaMenu {
 
         header(parent, "STATE");
         row(parent, "Dump state to log", "dump");
+        Button ex = row(parent, "EXPORT SAVE to Downloads", "dump");
+        ex.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String r = Bridge.exportSave(ctx);
+                android.util.Log.i("Mod_menu", "export: " + r);
+                android.widget.Toast.makeText(ctx, r, android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
     }
 }
