@@ -47,6 +47,11 @@ adb shell "echo weapon 10101 5 1 > $ADM" || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/60_after_all.png" || true
 adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
+# ask the game which config tables it carries, for the chapter and item lists
+adb shell "echo cfgconst > $ADM" || true
+sleep 6
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
+adb logcat -d | grep -a "const: " > "$SHOT/consts.txt" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
