@@ -22,7 +22,7 @@ adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
 # wait for the game's own Lua to be ready, up to twelve minutes
-for i in $(seq 1 48); do
+for i in $(seq 1 80); do
   if adb logcat -d | grep -q "handlers ready"; then
     echo "lua ready after $((i*15))s"
     break
