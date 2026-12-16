@@ -174,6 +174,15 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
+# v176: press the admin panel rows with a real touch, then photograph each press.
+# Row rects measured from the frame: rows sit at y 120-215, 237-332, 354-449 on a 1920x1080 screen.
+adb shell input tap 300 167 || true
+sleep 3; shot 50_tap_gems.png
+adb shell input tap 300 285 || true
+sleep 3; shot 51_tap_stars.png
+adb shell input tap 300 401 || true
+sleep 3; shot 52_tap_save.png
+adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
