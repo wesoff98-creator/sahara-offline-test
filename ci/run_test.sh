@@ -29,10 +29,8 @@ fi
 adb shell pm path com.ziipin.parkour > /tmp/shots/pm_path.txt 2>&1 || true
 # v191: the floating menu needs the overlay permission granted without a human on the emulator
 adb shell appops set com.ziipin.parkour SYSTEM_ALERT_WINDOW allow || true
-adb shell am start -n com.ziipin.parkour/com.android.support.MainActivity > /tmp/shots/menu_launch.txt 2>&1 || true
-sleep 12
-adb exec-out screencap -p > /tmp/shots/05b_menu.png || true
-adb logcat -d | grep -a "Mod_menu\|AndroidRuntime\|FATAL\|support.Menu" > /tmp/shots/menu_log.txt || true
+adb shell dumpsys package com.ziipin.parkour | grep -A3 "android.intent.action.MAIN" > /tmp/shots/menu_launch.txt 2>&1 || true
+adb shell am start -n com.ziipin.parkour/com.android.support.MainActivity >> /tmp/shots/menu_launch.txt 2>&1 || true
 sleep 20
 # wait on the app's own markers instead of the clock
 wait_for () {
@@ -57,7 +55,7 @@ launch_app () {
   adb shell am force-stop com.google.android.apps.nexuslauncher || true
   adb shell input keyevent 4 || true
   adb logcat -c || true
-  adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1
+  adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 || adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity
 }
 
 STARTED=0
@@ -176,6 +174,8 @@ if wait_for "driver .*EnterMainlineBattle ok" 300; then
 fi
 # v172: photograph the chapter map the moment the game's own auto-return lands
 if wait_for "auto: map loaded" 150; then
+  adb exec-out screencap -p > /tmp/shots/05b_menu.png || true
+  adb logcat -d | grep -a "Mod_menu\|AndroidRuntime\|FATAL\|support.Menu" > /tmp/shots/menu_log.txt || true
   sleep 2;  shot 40_map_after_victory.png
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
