@@ -21,6 +21,11 @@ public class Main {
             } catch (Throwable ignored) {
             }
         }
+        startMenuService(context);
+    }
+
+    /** Start the overlay service; safe to call more than once. */
+    public static void startMenuService(Context context) {
         // The overlay must live in a window that outlives our activity: this activity starts the
         // game's activity and immediately goes to the background, so a view added to its own window
         // disappears with it. The Launcher service owns a TYPE_APPLICATION_OVERLAY window instead.
