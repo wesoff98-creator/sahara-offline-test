@@ -36,6 +36,12 @@ adb shell input tap 508 194 || true
 sleep 3
 adb exec-out screencap -p > "$SHOT/32_menu_clean.png" || true
 adb shell dumpsys window windows > "$SHOT/windows_clean.txt" 2>&1 || true
+# press the first currency row in the open menu, then photograph what the game shows
+adb shell input tap 60 120 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/40_after_row_tap.png" || true
+adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
+adb logcat -d | grep -a "Mod_menu" >> "$SHOT/modmenu.txt" || true
 adb shell input tap 20 130 || true
 sleep 3
 adb exec-out screencap -p > "$SHOT/31_menu_open2.png" || true
