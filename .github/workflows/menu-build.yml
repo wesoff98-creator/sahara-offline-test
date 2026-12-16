@@ -1,0 +1,72 @@
+name: menu-build
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "release asset to inject the menu into"
+        required: true
+        default: "SaharaLegend_v190_base.apk"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: sdk pieces
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1 || true
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+      - name: apktool
+        run: curl -sL -o /tmp/apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar && java -jar /tmp/apktool.jar --version
+      - name: compile the menu
+        run: |
+          set -e
+          AJ="$ANDROID_HOME/platforms/android-36/android.jar"
+          mkdir -p /tmp/menuout /tmp/menudex
+          javac -source 8 -target 8 -nowarn -classpath "$AJ" -d /tmp/menuout $(find menu/java -name '*.java')
+          find /tmp/menuout -name '*.class' > /tmp/classes.txt
+          wc -l /tmp/classes.txt
+          "$ANDROID_HOME/build-tools/36.0.0/d8" --lib "$AJ" --min-api 21 --output /tmp/menudex $(cat /tmp/classes.txt)
+          ls -l /tmp/menudex
+      - name: fetch the game apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FILE: ${{ inputs.base }}
+        run: |
+          mkdir -p /tmp/app
+          ASSET_ID=$(curl -s -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/releases" \
+            | jq -r --arg f "$FILE" '.[].assets[] | select(.name==$f) | .id' | head -1)
+          echo "asset: $ASSET_ID"
+          curl -sL -H "Authorization: token $GH_TOKEN" -H "Accept: application/octet-stream" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/assets/$ASSET_ID" -o "/tmp/app/$FILE"
+          ls -l /tmp/app
+      - name: decode, inject, rebuild
+        run: |
+          set -e
+          java -Xmx4g -jar /tmp/apktool.jar d -f -o /tmp/dec "/tmp/app/${{ inputs.base }}"
+          python3 tools/menu_inject.py /tmp/dec /tmp/menudex/classes.dex
+          grep -n "com.android.support.MainActivity\|SYSTEM_ALERT_WINDOW\|com.android.support.Launcher" /tmp/dec/AndroidManifest.xml | head -10
+          java -Xmx4g -jar /tmp/apktool.jar b /tmp/dec -o /tmp/menu-unsigned.apk
+          ls -l /tmp/menu-unsigned.apk
+      - name: sign
+        run: |
+          set -e
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          keytool -genkeypair -keystore /tmp/k.jks -storepass sahara123 -keypass sahara123 \
+            -alias sahara -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Sahara" >/dev/null 2>&1
+          "$BT/zipalign" -f -p 4 /tmp/menu-unsigned.apk /tmp/menu-aligned.apk
+          "$BT/apksigner" sign --ks /tmp/k.jks --ks-pass pass:sahara123 --key-pass pass:sahara123 \
+            --out /tmp/SaharaMenu_test.apk /tmp/menu-aligned.apk
+          ls -l /tmp/SaharaMenu_test.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: menu-apk
+          path: /tmp/SaharaMenu_test.apk
+          if-no-files-found: warn
