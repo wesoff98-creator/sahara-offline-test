@@ -174,27 +174,28 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
-# v185: the panel is three pages in the same 470x390 box. Rows at x=170, y=112/176/240/304 in the
-# app's 1280x720 space; page buttons at (255,251) and (301,251); toggle at (1213,31).
-adb shell input tap 170 112 || true
+# v186: panel rows measured off the v184 frame in the app's 1280x720 space.
+# Row centres: y 75, 104, 147, 189 on x=170. Page buttons: next (301,251), prev (255,251).
+# Toggle: (1223,31).
+adb shell input tap 170 75 || true
 sleep 3; shot 50_p1_row1.png
-adb shell input tap 170 176 || true
+adb shell input tap 170 104 || true
 sleep 3; shot 51_p1_row2.png
-adb shell input tap 170 240 || true
+adb shell input tap 170 147 || true
 sleep 3; shot 52_p1_row3.png
-adb shell input tap 170 304 || true
+adb shell input tap 170 189 || true
 sleep 3; shot 53_p1_row4.png
 adb shell input tap 301 251 || true
 sleep 3; shot 54_page2.png
-adb shell input tap 170 112 || true
+adb shell input tap 170 75 || true
 sleep 3; shot 55_p2_row1.png
 adb shell input tap 301 251 || true
 sleep 3; shot 56_page3.png
-adb shell input tap 170 112 || true
+adb shell input tap 170 75 || true
 sleep 3; shot 57_p3_row1.png
-adb shell input tap 1213 31 || true
+adb shell input tap 1223 31 || true
 sleep 3; shot 58_hidden.png
-adb shell input tap 1213 31 || true
+adb shell input tap 1223 31 || true
 sleep 3; shot 59_shown.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
 # v178: press the chapter map's own buttons, in the order the app logged them, and see
