@@ -28,7 +28,7 @@ jobs:
           set -e
           AJ="$ANDROID_HOME/platforms/android-36/android.jar"
           mkdir -p /tmp/menuout /tmp/menudex
-          javac -source 8 -target 8 -nowarn -classpath "$AJ" -d /tmp/menuout $(find menu/java -name '*.java')
+          javac -encoding UTF-8 -source 8 -target 8 -nowarn -classpath "$AJ" -d /tmp/menuout $(find menu/java -name '*.java')
           find /tmp/menuout -name '*.class' > /tmp/classes.txt
           wc -l /tmp/classes.txt
           "$ANDROID_HOME/build-tools/36.0.0/d8" --lib "$AJ" --min-api 21 --output /tmp/menudex $(cat /tmp/classes.txt)
