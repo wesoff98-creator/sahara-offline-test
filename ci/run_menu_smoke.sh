@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Boot, install, let the game settle, read the save's real gold/gems, press GOLD in the panel,
-# read them again. The dump lines are the proof; the frames show the screen at each step.
+# Boot, install, let the game settle, press GOLD in the panel, then drive the other three commands
+# through the same bridge. Every command now reports the resulting value in its own log line.
 set -u
 SHOT=/tmp/shots
 mkdir -p "$SHOT"
@@ -22,21 +22,26 @@ adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
 sleep 140
-adb exec-out screencap -p > "$SHOT/20_hub.png" || true
-# ask the game for its own numbers before anything is pressed
-adb shell "echo dump > $ADM" || true
-sleep 4
-adb exec-out screencap -p > "$SHOT/21_before_dump.png" || true
+adb exec-out screencap -p > "$SHOT/20_screen.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
-# GOLD +1000 is the first row under the RESOURCES header
+# GOLD +1000, first row under RESOURCES
 adb shell input tap 250 116 || true
-sleep 6
+sleep 5
 adb exec-out screencap -p > "$SHOT/40_after_gold.png" || true
-adb shell "echo dump > $ADM" || true
+# scroll the panel down so the PLAYER and PROGRESS rows can be seen and pinned
+adb shell input swipe 145 250 145 110 400 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/50_scrolled.png" || true
+# the same bridge, driven directly, for level, checkpoint and weapon
+adb shell "echo lvl 99 > $ADM" || true
 sleep 4
-adb exec-out screencap -p > "$SHOT/41_after_dump.png" || true
+adb shell "echo cp 010101 3 > $ADM" || true
+sleep 4
+adb shell "echo weapon 10101 5 1 > $ADM" || true
+sleep 4
+adb exec-out screencap -p > "$SHOT/60_after_all.png" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
