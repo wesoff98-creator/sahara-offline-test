@@ -91,10 +91,43 @@ public class SaharaMenu {
         parent.addView(line);
     }
 
+    /** One section per kind, each row labelled with the game's own name and the id as a subtitle. */
+    private static void nameSection(LinearLayout parent, String kind, String title, String verb) {
+        header(parent, title);
+        String[] all = Names.lines();
+        int added = 0;
+        for (int i = 0; i < all.length; i++) {
+            String[] parts = all[i].split("\\|", 3);
+            if (parts.length < 3 || !parts[0].equals(kind)) {
+                continue;
+            }
+            String cmd;
+            if (kind.equals("a")) {
+                cmd = "lvl 99";
+            } else if (kind.equals("w")) {
+                cmd = "weapon " + parts[1] + " 5 1";
+            } else if (kind.equals("c")) {
+                cmd = "cp " + parts[1] + " 3";
+            } else {
+                cmd = "prop " + parts[1] + " 9999";
+            }
+            row(parent, parts[2] + "  (" + parts[1] + ")", cmd);
+            added = added + 1;
+        }
+        if (added == 0) {
+            row(parent, "(no names for " + kind + ")", "refresh 3001");
+        }
+    }
+
     public static void build(LinearLayout parent, Context context) {
         ctx = context;
         header(parent, "EVERYTHING");
         row(parent, "GIVE ALL (items, weapons, stages)", "all");
+
+        nameSection(parent, "w", "WEAPONS BY NAME", "weapon");
+        nameSection(parent, "a", "ACTORS BY NAME", "lvl");
+        nameSection(parent, "c", "STAGES BY NAME", "cp");
+        nameSection(parent, "i", "ITEMS BY NAME", "prop");
 
         header(parent, "RESOURCES");
         // ids read from the game's own tables: 1 is gold (ذهب), 2 is the blue crystal (كريستال)
