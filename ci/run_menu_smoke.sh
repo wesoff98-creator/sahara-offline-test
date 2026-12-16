@@ -52,6 +52,9 @@ adb shell "echo weapon 10101 5 1 > $ADM" || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/60_after_all.png" || true
 adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/offline_log.txt" > "$SHOT/offline_log.txt" 2>&1 || true
+adb shell "ls -l /sdcard/Android/data/com.ziipin.parkour/files/" > "$SHOT/files.txt" 2>&1 || true
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/sahara_offline_save.json" | head -c 1200 > "$SHOT/save_head.txt" || true
 # the seed save is the point of this run: photograph the map and the top bar
 sleep 10
 adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/admin_report.txt" > "$SHOT/admin_report.txt" 2>&1 || true
