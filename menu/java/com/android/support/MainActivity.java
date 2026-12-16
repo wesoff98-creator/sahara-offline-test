@@ -27,11 +27,17 @@ public class MainActivity extends Activity {
         //To launch game activity
         if (!hasLaunched) {
             try {
-                //Start service
+                final Class<?> game = Class.forName(MainActivity.this.GameActivity);
                 hasLaunched = true;
-                //Launch mod menu.
-                MainActivity.this.startActivity(new Intent(MainActivity.this, Class.forName(MainActivity.this.GameActivity)));
+                // Start the overlay service first, and give it a moment to reach startForeground(),
+                // because the game blocks the main thread as soon as it starts loading and Android
+                // kills the process if the service has not reported in by then.
                 Main.Start(this);
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() {
+                    public void run() {
+                        MainActivity.this.startActivity(new Intent(MainActivity.this, game));
+                    }
+                }, 900);
                 return;
             } catch (ClassNotFoundException e) {
                 Log.e("Mod_menu", "Error. Game's main activity does not exist");
