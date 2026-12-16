@@ -74,7 +74,7 @@ public class Menu {
     int MENU_BG_COLOR = Color.parseColor("#EE1C2A35"); //#AARRGGBB
     int MENU_FEATURE_BG_COLOR = Color.parseColor("#DD141C22"); //#AARRGGBB
     int MENU_WIDTH = 290;
-    int MENU_HEIGHT = 210;
+    int MENU_HEIGHT = 320;
     int POS_X = 0;
     int POS_Y = 100;
 
