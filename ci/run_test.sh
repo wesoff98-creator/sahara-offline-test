@@ -174,22 +174,21 @@ if wait_for "auto: map loaded" 150; then
   sleep 6;  shot 41_map_later.png
   sleep 12; shot 42_map_next.png
 fi
-# v186: panel rows measured off the v184 frame in the app's 1280x720 space.
-# Row centres: y 75, 104, 147, 189 on x=170. Page buttons: next (301,251), prev (255,251).
-# Toggle: (1223,31).
+# v187: poll-driven panel. Row centres y 75, 117, 160, 203 on x=170 in the app's 1280x720
+# space; page buttons next (290,252) prev (236,252); toggle (1223,31).
 adb shell input tap 170 75 || true
 sleep 3; shot 50_p1_row1.png
-adb shell input tap 170 104 || true
+adb shell input tap 170 117 || true
 sleep 3; shot 51_p1_row2.png
-adb shell input tap 170 147 || true
+adb shell input tap 170 160 || true
 sleep 3; shot 52_p1_row3.png
-adb shell input tap 170 189 || true
+adb shell input tap 170 203 || true
 sleep 3; shot 53_p1_row4.png
-adb shell input tap 301 251 || true
+adb shell input tap 290 252 || true
 sleep 3; shot 54_page2.png
 adb shell input tap 170 75 || true
 sleep 3; shot 55_p2_row1.png
-adb shell input tap 301 251 || true
+adb shell input tap 290 252 || true
 sleep 3; shot 56_page3.png
 adb shell input tap 170 75 || true
 sleep 3; shot 57_p3_row1.png
