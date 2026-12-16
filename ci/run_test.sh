@@ -183,9 +183,26 @@ sleep 3; shot 51_tap_stars.png
 adb shell input tap 300 401 || true
 sleep 3; shot 52_tap_save.png
 adb logcat -d | grep -a "admin:" > /tmp/shots/admin_taps.txt || true
+# v178: press the chapter map's own buttons, in the order the app logged them, and see
+# whether the game opens a fight by itself. One screenshot per press.
+adb logcat -d | grep -a "mapbtns:\|maptap " > /tmp/shots/mapbtns.txt || true
+adb logcat -d | grep -ao "maptap [0-9]*,[0-9]*" | sed 's/maptap //' | head -8 > /tmp/shots/maptaps.txt || true
+n=0
+while read XY; do
+  n=$((n+1))
+  X=${XY%,*}; Y=${XY#*,}
+  adb shell input tap "$X" "$Y" || true
+  sleep 6
+  shot 6${n}_maptap.png
+done < /tmp/shots/maptaps.txt
+adb logcat -d | grep -a "driver 1 invoked\|EnterMainlineBattle\|LoadBattle\|maptap" | tail -8 > /tmp/shots/maptap_after.txt || true
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
+# v178: the map hold is a test rig. It only happens when this flag file exists, and only CI
+# writes it, so a build on a phone never holds the map.
+adb shell "mkdir -p /sdcard/Android/data/com.ziipin.parkour/files; echo 25 > /sdcard/Android/data/com.ziipin.parkour/files/ci_hold.txt" || true
+adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/ci_hold.txt" > /tmp/shots/ci_hold.txt 2>&1 || true
 adb shell am force-stop com.ziipin.parkour || true
 sleep 6
 adb shell am start -W -n com.ziipin.parkour/com.ziipin.parkour.MainActivity || true
