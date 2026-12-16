@@ -199,6 +199,9 @@ adb logcat -d | grep -a "driver 1 invoked\|EnterMainlineBattle\|LoadBattle\|mapt
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
+# v179: clear the log before the relaunch, otherwise wait_for matches the previous session's
+# markers and every relaunch frame is taken during the Unity splash, which is why they were black.
+adb logcat -c || true
 # v178: the map hold is a test rig. It only happens when this flag file exists, and only CI
 # writes it, so a build on a phone never holds the map.
 adb shell "mkdir -p /sdcard/Android/data/com.ziipin.parkour/files; echo 25 > /sdcard/Android/data/com.ziipin.parkour/files/ci_hold.txt" || true
