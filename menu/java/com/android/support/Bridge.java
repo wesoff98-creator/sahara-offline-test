@@ -33,8 +33,10 @@ public class Bridge {
             w.write("\n");
             w.flush();
             w.close();
+            android.util.Log.i("Mod_menu", "sent [" + cmd + "] to " + f.getAbsolutePath());
             return true;
         } catch (Throwable t) {
+            android.util.Log.e("Mod_menu", "send failed: " + t);
             return false;
         }
     }
