@@ -11,10 +11,44 @@ public class Launcher extends Service {
 
     Menu menu;
 
+    private static final String CHANNEL = "sahara_menu";
+    private static final int NOTIF_ID = 77;
+
+    /**
+     * Android kills the process if a service started with startForegroundService() has not called
+     * startForeground() within about five seconds. The game's own activity blocks the main thread
+     * while it loads its asset bundles, so this has to be the first thing the service does.
+     */
+    private void goForeground() {
+        try {
+            android.app.Notification.Builder b;
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                android.app.NotificationManager nm =
+                        (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && nm.getNotificationChannel(CHANNEL) == null) {
+                    nm.createNotificationChannel(new android.app.NotificationChannel(
+                            CHANNEL, "Sahara menu", android.app.NotificationManager.IMPORTANCE_LOW));
+                }
+                b = new android.app.Notification.Builder(this, CHANNEL);
+            } else {
+                b = new android.app.Notification.Builder(this);
+            }
+            b.setContentTitle("Sahara Legend offline");
+            b.setContentText("menu ready");
+            b.setSmallIcon(android.R.drawable.ic_menu_manage);
+            b.setOngoing(true);
+            startForeground(NOTIF_ID, b.build());
+            android.util.Log.i("Mod_menu", "foreground ok");
+        } catch (Throwable t) {
+            android.util.Log.e("Mod_menu", "foreground failed: " + t);
+        }
+    }
+
     //When this Class is called the code in this function will be executed
     @Override
     public void onCreate() {
         super.onCreate();
+        goForeground();
 
         menu = new Menu(this);
         menu.SetWindowManagerWindowService();
