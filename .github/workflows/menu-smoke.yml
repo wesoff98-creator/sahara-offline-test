@@ -49,7 +49,7 @@ jobs:
           arch: x86_64
           disable-animations: false
           emulator-boot-timeout: 1800
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 4096
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 4096 -partition-size 6144
           script: bash ci/run_menu_smoke.sh
       - uses: actions/upload-artifact@v4
         if: always()
