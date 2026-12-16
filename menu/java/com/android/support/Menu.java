@@ -177,21 +177,26 @@ public class Menu {
             }
         });
 
-        //********** The icon in Webview to open mod menu **********
-        WebView wView = new WebView(context); //Icon size width=\"50\" height=\"50\"
+        // v205: no WebView here any more. The template drew the bubble icon in a WebView, and on the
+        // game's device that renderer process was being killed and taking the whole game process with
+        // it (logcat: "chromium: Renderer process crash detected" then "com.ziipin.parkour has died").
+        // A plain drawn circle does the same job with no extra process.
+        android.widget.TextView wView = new android.widget.TextView(context);
+        wView.setText("V");
+        wView.setTextSize(20.0f);
+        wView.setTextColor(0xFF1B1206);
+        wView.setGravity(android.view.Gravity.CENTER);
+        wView.setTypeface(null, android.graphics.Typeface.BOLD);
+        android.graphics.drawable.GradientDrawable ring = new android.graphics.drawable.GradientDrawable();
+        ring.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        ring.setColor(0xFFD8A83A);
+        ring.setStroke(3, 0xFF8A6A1E);
+        wView.setBackground(ring);
         wView.setLayoutParams(new RelativeLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
-        int applyDimension2 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, ICON_SIZE, context.getResources().getDisplayMetrics()); //Icon size
+        int applyDimension2 = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, ICON_SIZE, context.getResources().getDisplayMetrics());
         wView.getLayoutParams().height = applyDimension2;
         wView.getLayoutParams().width = applyDimension2;
-        wView.loadData("<html>" +
-                "<head></head>" +
-                "<body style=\"margin: 0; padding: 0\">" +
-                "<img src=\"" + IconWebViewData() + "\" width=\"" + ICON_SIZE + "\" height=\"" + ICON_SIZE + "\" >" +
-                "</body>" +
-                "</html>", "text/html", "utf-8");
-        wView.setBackgroundColor(0x00000000); //Transparent
         wView.setAlpha(ICON_ALPHA);
-        wView.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
         wView.setOnTouchListener(onTouchListener());
 
         //********** Settings icon **********
