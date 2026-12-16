@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Get the game to write its OWN save file, then pull it. No seed anywhere in this run.
+# Press GIVE ALL in the panel and photograph what the game shows afterwards.
 set -u
 SHOT=/tmp/shots
 mkdir -p "$SHOT"
@@ -21,7 +21,6 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
-# wait for the game's own Lua to be ready, up to twelve minutes
 for i in $(seq 1 80); do
   if adb logcat -d | grep -q "handlers ready"; then
     echo "lua ready after $((i*15))s"
@@ -29,17 +28,21 @@ for i in $(seq 1 80); do
   fi
   sleep 15
 done
-adb exec-out screencap -p > "$SHOT/20_game.png" || true
-# ask it for one prop, which makes it write its save, then for a save
-adb shell "echo prop 1 1000 > $ADM" || true
 sleep 20
-adb shell "echo save > $ADM" || true
-sleep 20
-adb exec-out screencap -p > "$SHOT/30_after.png" || true
-adb shell "ls -l /sdcard/Android/data/com.ziipin.parkour/files/" > "$SHOT/files.txt" 2>&1 || true
-adb shell "find /sdcard/Android/data/com.ziipin.parkour -name '*save*' -o -name '*.json'" > "$SHOT/found.txt" 2>&1 || true
+adb exec-out screencap -p > "$SHOT/20_before.png" || true
+adb shell input tap 20 130 || true
+sleep 5
+adb exec-out screencap -p > "$SHOT/30_menu.png" || true
+adb shell input tap 511 191 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/31_menu_clean.png" || true
+# GIVE ALL is the first row of the panel
+adb shell input tap 250 116 || true
+sleep 10
+adb exec-out screencap -p > "$SHOT/40_after_giveall.png" || true
 adb shell "cat $SAV" > "$SHOT/game_save.json" 2>&1 || true
-adb shell "cat /sdcard/Android/data/com.ziipin.parkour/files/sahara_save.txt" > "$SHOT/sahara_save.txt" 2>&1 || true
+adb shell "ls -l /sdcard/Android/data/com.ziipin.parkour/files/" > "$SHOT/files.txt" 2>&1 || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
-adb logcat -d | grep -a "\[sahara\]" | tail -40 > "$SHOT/sahara.txt" || true
+adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
+adb logcat -d | grep -a "\[sahara\]" | tail -60 > "$SHOT/sahara.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
