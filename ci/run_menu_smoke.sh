@@ -28,19 +28,19 @@ adb exec-out screencap -p > "$SHOT/20_map_before.png" || true
 adb shell input tap 511 191 || true
 sleep 3
 adb exec-out screencap -p > "$SHOT/21_map_clean.png" || true
+# no press at all for eight seconds: the number must sit still on its own
+sleep 8
+adb exec-out screencap -p > "$SHOT/22_baseline_still.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
-# GOLD +1000 is the first row under the RESOURCES header
+# GOLD +1000 is the first row under the RESOURCES header; one press, then let it settle
 adb shell input tap 250 116 || true
-sleep 4
-adb exec-out screencap -p > "$SHOT/40_after_gold.png" || true
-adb shell input tap 250 164 || true
-sleep 4
-adb exec-out screencap -p > "$SHOT/41_after_gems.png" || true
+sleep 8
+adb exec-out screencap -p > "$SHOT/40_gold_once.png" || true
 adb shell input tap 250 116 || true
-sleep 4
-adb exec-out screencap -p > "$SHOT/42_gold_again.png" || true
+sleep 8
+adb exec-out screencap -p > "$SHOT/41_gold_twice.png" || true
 adb logcat -d | grep -a "bridge:" > "$SHOT/bridge.txt" || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
 adb logcat -d > "$SHOT/logcat.txt" || true
