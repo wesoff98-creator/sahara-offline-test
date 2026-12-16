@@ -44,4 +44,14 @@ public class MainActivity extends Activity {
        // Main.StartWithoutPermission(this);
         Main.Start(this);
     }
+
+    // v194: if he grants "display over other apps" and comes back, start the menu without making
+    // him relaunch the game a second time.
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (android.os.Build.VERSION.SDK_INT >= 23 && android.provider.Settings.canDrawOverlays(this)) {
+            Main.startMenuService(this);
+        }
+    }
 }
