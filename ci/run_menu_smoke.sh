@@ -26,6 +26,10 @@ adb exec-out screencap -p > "$SHOT/20_screen.png" || true
 adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
+# the immersive-mode notice covers the middle of the panel; press its own Got it button
+adb shell input tap 511 191 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/31_menu_clean.png" || true
 # GOLD +1000, first row under RESOURCES
 adb shell input tap 250 116 || true
 sleep 5
