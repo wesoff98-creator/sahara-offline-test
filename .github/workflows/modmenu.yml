@@ -1,0 +1,45 @@
+name: modmenu-build
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "LGL template ref to build"
+        required: true
+        default: "v5.0"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: clone template
+        run: |
+          git clone --depth 1 --branch "${{ inputs.tag }}" https://github.com/LGLTeam/Android-Mod-Menu.git tmpl \
+            || git clone --depth 1 https://github.com/LGLTeam/Android-Mod-Menu.git tmpl
+          ls tmpl
+          cat tmpl/app/build.gradle | head -20
+      - name: sdk and ndk
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME" || true
+          ls "$ANDROID_HOME/ndk" || true
+          SDKM=$(ls "$ANDROID_HOME/cmdline-tools"/*/bin/sdkmanager 2>/dev/null | head -1)
+          echo "sdkmanager: $SDKM"
+          if [ -n "$SDKM" ]; then yes | "$SDKM" --install "ndk;27.0.12077973" "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1 || true; fi
+          ls "$ANDROID_HOME/ndk" || true
+      - name: build
+        working-directory: tmpl
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modmenu-apk
+          path: tmpl/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
