@@ -105,9 +105,13 @@ public class SaharaMenu {
         row(parent, "Save now", "save");
 
         header(parent, "RESOURCES");
+        // ids read from the game's own tables: 1 is gold (ذهب), 2 is the blue crystal (كريستال)
+        row(parent, "GOLD  +1000", "prop 1 1000");
+        row(parent, "GEMS  +1000", "prop 2 1000");
         inputRow(parent, "Give prop (id, amount)", "prop");
 
         header(parent, "WEAPONS");
+        row(parent, "ADD WEAPON 10101 (5 star)", "weapon 10101 5 1");
         inputRow(parent, "Add weapon (id, star)", "weapon");
 
         header(parent, "STATE");
