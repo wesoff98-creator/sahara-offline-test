@@ -23,7 +23,15 @@ adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
-sleep 380
+# wait until the game has actually written its save (or 12 minutes pass), then start looking
+for i in $(seq 1 48); do
+  if adb shell "test -f /sdcard/Android/data/com.ziipin.parkour/files/sahara_offline_save.json" ; then
+    echo "save appeared after $((i*15))s"
+    break
+  fi
+  sleep 15
+done
+sleep 10
 adb exec-out screencap -p > "$SHOT/20_screen.png" || true
 adb shell input tap 511 191 || true
 sleep 3
