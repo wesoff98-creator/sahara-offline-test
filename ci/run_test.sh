@@ -168,6 +168,12 @@ if wait_for "driver .*EnterMainlineBattle ok" 300; then
   done
   sleep 8; shot 28_after3.png
 fi
+# v172: photograph the chapter map the moment the game's own auto-return lands
+if wait_for "auto: map loaded" 150; then
+  sleep 2;  shot 40_map_after_victory.png
+  sleep 6;  shot 41_map_later.png
+  sleep 12; shot 42_map_next.png
+fi
 # persistence: kill the app and relaunch it, then photograph the chapter screen
 # before the driver enters a battle again (it waits ~18 s after the scene loads)
 adb logcat -d | grep -a "sahara" > /tmp/shots/sahara_launch1.txt || true
