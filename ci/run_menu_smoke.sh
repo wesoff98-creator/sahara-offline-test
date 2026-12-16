@@ -19,17 +19,21 @@ adb shell appops set com.ziipin.parkour SYSTEM_ALERT_WINDOW allow || true
 # keep the emulator in landscape: in portrait the Pixel Launcher throws an ANR dialog over the game
 adb shell settings put system accelerometer_rotation 0 || true
 adb shell settings put system user_rotation 1 || true
-adb shell wm size 1280x720 || true
 adb logcat -c || true
 adb shell monkey -p com.ziipin.parkour -c android.intent.category.LAUNCHER 1 > "$SHOT/launch.txt" 2>&1 || true
 sleep 20
 adb exec-out screencap -p > "$SHOT/10_after20s.png" || true
 sleep 20
 adb exec-out screencap -p > "$SHOT/20_after40s.png" || true
-# tap the bubble to expand the menu, then photograph the open panel
-adb shell input tap 60 140 || true
+# dismiss any system dialog sitting over the game, then tap the bubble itself
+adb shell input tap 893 189 || true
+sleep 2
+adb shell input tap 20 130 || true
 sleep 4
 adb exec-out screencap -p > "$SHOT/30_menu_open.png" || true
+adb shell input tap 20 130 || true
+sleep 3
+adb exec-out screencap -p > "$SHOT/31_menu_open2.png" || true
 adb shell dumpsys window windows > "$SHOT/windows_after_tap.txt" 2>&1 || true
 adb shell dumpsys window windows > "$SHOT/windows.txt" 2>&1 || true
 adb logcat -d | grep -a "Mod_menu" > "$SHOT/modmenu.txt" || true
